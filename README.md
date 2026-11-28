@@ -17,13 +17,14 @@ ssh-keygen -t ed25519 -f (Join-Path $env:USERPROFILE '.ssh/id_usb_ssh')
 .\管理端\USB-SSH-Connect.exe task-status abcdef01 0123456789abcdef0123456789abcdef
 ```
 
+- **带口令的 SSH 私钥**。使用现场终端显示的 OpenSSH 命令。连接器目前需要能直接读取的私钥。
 - **Pi 和 GLM**。将 `程序/glm-access.example.json` 复制为 `程序/glm-access.json`，在本地填写 GLM API 密钥。管理端回执可查询是否排队或接收，执行结果显示在现场 Pi 窗口。
 - **留言板**。可用 `USB-SSH-Board.exe init <新目录> <http://公网地址> <完整设备名>` 为每台现场电脑生成配对。将生成的 `field.json` 放在现场的 `程序/public-board.json`，由中转端使用 `board.json` 启动留言板，管理端保留 `manager.json`。公网留言适合公开文字。
 - **管理员访问**。需要时在现场启动 `程序/USB-SSH-Admin.exe`，由现场人员确认 Windows UAC。管理员会话保持到现场人员手动退出。
 
 ## 构建
 
-在 Windows x64 使用 `go.mod` 指定的 Go 工具链。
+在 Windows x64 使用 PowerShell 7 和 `go.mod` 指定的 Go 工具链。
 
 ```powershell
 go test ./... -count=1 -timeout 120s

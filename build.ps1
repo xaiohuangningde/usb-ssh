@@ -14,6 +14,7 @@ $usbIncludePi = $usbRuntimeOptions.Count -eq 4
 
 Push-Location -LiteralPath $PSScriptRoot
 $usbStage = $null
+$usbArchiveStage = $null
 try {
     if ((go env GOOS) -ne 'windows' -or (go env GOARCH) -ne 'amd64') {
         throw 'Use a Windows amd64 Go toolchain.'
@@ -75,10 +76,16 @@ try {
     Copy-Item -LiteralPath 'README.md' -Destination $usbStage
     Copy-Item -LiteralPath 'skills' -Destination $usbStage -Recurse
     $usbArchive = Join-Path $usbDist 'USB-SSH-Windows-x64.zip'
-    & tar.exe -a -cf $usbArchive -C $usbStage .
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot archive the Windows package.' }
+    $usbArchiveStage = Join-Path $usbDist ('release-' + [guid]::NewGuid().ToString('N') + '.zip.tmp')
+    [IO.Compression.ZipFile]::CreateFromDirectory(
+        $usbStage, $usbArchiveStage, [IO.Compression.CompressionLevel]::Optimal, $false, [Text.Encoding]::UTF8
+    )
+    [IO.File]::Move($usbArchiveStage, $usbArchive, $true)
     Write-Output $usbArchive
 } finally {
+    if ($usbArchiveStage -and (Test-Path -LiteralPath $usbArchiveStage -PathType Leaf)) {
+        Remove-Item -LiteralPath $usbArchiveStage -Force
+    }
     if ($usbStage) {
         $usbResolvedStage = (Resolve-Path -LiteralPath $usbStage).Path
         if ((Split-Path -Parent $usbResolvedStage) -eq $usbDist -and (Split-Path -Leaf $usbResolvedStage) -like 'release-*') {
