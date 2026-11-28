@@ -1,24 +1,42 @@
 # USB SSH
 
-用 U 盘启动 Windows SSH。现场终端显示设备码和连接状态，管理端通过 Tailscale 和 SSH 公钥核验后连接。现场 Pi 可接收已授权的维护任务。
+在运行中的 Windows x64 上从 U 盘启动 SSH。现场终端显示设备码，管理端用设备码连接。[下载 Windows x64 ZIP](https://github.com/xaiohuangningde/usb-ssh/releases/latest)
+
+```text
+USB SSH
+R 重连   P 重开 Pi   Q 退出   （输入后回车）
+[SSH] 连接中   设备码 abcdef01
+[SSH] 已就绪。请保持窗口打开。
+```
+
+设备获准入网并显示「已就绪」后，在管理端连接。
+
+```powershell
+.\管理端\USB-SSH-Connect.exe abcdef01
+```
+
+## 设计亮点
+
+- **`check` 核对设备身份。** 8 位设备码取自 SSH 主机公钥的 SHA-256。连接器用它定位 Tailscale 设备，在一次握手中核对身份并保存完整公钥。现场只需报设备码。
+- **`task` 投递，`task-status` 查回执。** 管理端通过已认证的 SSH 向现场 Pi 投递任务，凭编号查是否排队或已接收。现场终端显示工具调用和执行结果。
+- **`P` 重开 Pi，`Q` 结束访问。** Pi 退出后按 `P` 再回车就能重开，SSH 会话可以继续。现场按 `Q` 再回车结束访问。
 
 ## 使用
 
 1. 解压 Windows x64 发布包。管理电脑登录 Tailscale，在本机生成 SSH 密钥。把公钥复制为 U 盘里的 `程序/controller.pub`。私钥留在管理电脑。
 2. 现场双击 `启动SSH.exe`。首次入网可以按终端提示完成授权，或提前在 `程序/tailscale-auth.key` 填入给这台电脑的入网密钥。需要审批的设备由管理员批准。
-3. 管理端打开 `管理端/USB-SSH-Connect.exe`，新电脑使用现场终端显示的设备码。现场主终端按 `P` 后回车重开 Pi，按 `Q` 后回车结束现场访问。
+3. 把示例中的 `abcdef01` 换成现场终端显示的设备码，再运行连接命令。
 
 ```powershell
 New-Item -ItemType Directory -Force (Join-Path $env:USERPROFILE '.ssh')
 ssh-keygen -t ed25519 -f (Join-Path $env:USERPROFILE '.ssh/id_usb_ssh')
 .\管理端\USB-SSH-Connect.exe check abcdef01
-.\管理端\USB-SSH-Connect.exe abcdef01
 .\管理端\USB-SSH-Connect.exe task abcdef01 '检查 SSH 状态'
 .\管理端\USB-SSH-Connect.exe task-status abcdef01 0123456789abcdef0123456789abcdef
 ```
 
 - **带口令的 SSH 私钥**。使用现场终端显示的 OpenSSH 命令。连接器目前需要能直接读取的私钥。
-- **Pi 和 GLM**。将 `程序/glm-access.example.json` 复制为 `程序/glm-access.json`，在本地填写 GLM API 密钥。管理端回执可查询是否排队或接收，执行结果显示在现场 Pi 窗口。
+- **Pi 和 GLM**。将 `程序/glm-access.example.json` 复制为 `程序/glm-access.json`，在本地填写 GLM API 密钥。
 - **留言板**。可用 `USB-SSH-Board.exe init <新目录> <http://公网地址> <完整设备名>` 为每台现场电脑生成配对。将生成的 `field.json` 放在现场的 `程序/public-board.json`，由中转端使用 `board.json` 启动留言板，管理端保留 `manager.json`。公网留言适合公开文字。
 - **管理员访问**。需要时在现场启动 `程序/USB-SSH-Admin.exe`，由现场人员确认 Windows UAC。管理员会话保持到现场人员手动退出。
 
