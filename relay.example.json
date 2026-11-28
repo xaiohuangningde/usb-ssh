@@ -1,0 +1,7 @@
+{
+  "relay_address": "relay.example.net:22",
+  "relay_tunnel_user": "usb_tunnel",
+  "relay_operator_user": "usb_operator",
+  "relay_host_fingerprint": "",
+  "relay_forward_port": 45022
+}

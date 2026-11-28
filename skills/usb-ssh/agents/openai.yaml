@@ -1,0 +1,3 @@
+interface:
+  display_name: "USB SSH 现场连接"
+  short_description: "按设备码定位现场 Windows，核验 SSH 身份并使用现场 Pi"

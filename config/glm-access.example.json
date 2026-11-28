@@ -1,0 +1,5 @@
+{
+  "endpoint": "https://open.bigmodel.cn/api/coding/paas/v4",
+  "model": "glm-5-turbo",
+  "api_key": ""
+}
